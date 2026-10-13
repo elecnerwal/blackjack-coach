@@ -1,1 +1,42 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackjack Coach</title><link rel="stylesheet" href="src/ui/style.css"></head><body><header><strong>BLACKJACK <span>COACH</span></strong><div><span id="bankroll"></span><button id="settingsBtn">⚙ Game Settings</button></div></header><main><section class="table"><div class="dealer"><label>DEALER</label><div id="dealerCards" class="cards"></div><p id="dealerScore"></p></div><div id="bots" class="bots"></div><div class="hero"><label>YOUR HAND</label><div id="heroHands"></div></div><div class="controls"><div id="betControls"><label>Bet $<input id="bet" type="number" min="50" value="50"></label><button id="dealBtn" class="primary">Deal</button></div><div id="actions"></div></div></section><aside><h2>Coach</h2><div id="coach" role="status" aria-live="polite">Choose your bet and deal a hand.</div><h3>Hand Result</h3><div id="result">No hand played yet.</div><h3>Decision Review</h3><div id="review" aria-live="polite"></div><p class="subtle">Total-dependent basic strategy · Decisions reviewed independently of results</p></aside></main><dialog id="settingsDialog"><form id="settingsForm"><div class="dialogTitle"><h2>Game Settings</h2><button type="button" id="closeSettings">✕</button></div><p class="subtle">Table rules and bankroll apply when starting a new session.</p><div id="settingsFields"></div><footer><button type="button" id="resetSettings">Reset defaults</button><button type="submit" class="primary">Save & New Session</button></footer></form></dialog><script type="module" src="src/app.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Blackjack Coach</title><link rel="stylesheet" href="src/ui/style.css">
+</head>
+<body>
+ <header><strong>BLACKJACK <span>COACH</span></strong><div><span id="bankroll"></span><button id="settingsBtn">⚙ Game Settings</button></div></header>
+ <main>
+  <section class="table" aria-label="Blackjack table">
+   <div class="table-heading"><span id="tableRules"></span><span id="phase" role="status"></span></div>
+   <div class="dealer"><h2>Dealer</h2><div id="dealerCards" class="cards"></div><p id="dealerScore"></p></div>
+   <div id="bots" class="bots" aria-label="Computer seats"></div>
+   <div class="hero"><h2>Your hands</h2><div id="heroHands"></div></div>
+   <div class="play-area">
+    <p id="tableHint"></p>
+    <div id="message" role="alert" hidden></div>
+    <div class="controls">
+     <div id="betControls"><label for="bet">Bet $</label><input id="bet" type="number" min="50" step="1" value="50" inputmode="numeric"><button id="dealBtn" class="primary">Deal</button></div>
+     <div id="actions" aria-label="Player actions"></div>
+    </div>
+   </div>
+  </section>
+  <aside aria-label="Strategy coach">
+   <section class="coach-section"><span class="eyebrow">Your next move</span><h2>Coach</h2><div id="coach" role="status" aria-live="polite">Choose your bet and deal a hand.</div></section>
+   <section><h3>Hand Result</h3><div id="result" aria-live="polite">No hand played yet.</div></section>
+   <section><h3>Decision Review</h3><div id="review"></div></section>
+   <p class="subtle">Total-dependent basic strategy · Decisions reviewed independently of results</p>
+  </aside>
+ </main>
+ <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <form id="settingsForm">
+   <div class="dialogTitle"><h2 id="settingsTitle">Game Settings</h2><button type="button" id="closeSettings" aria-label="Close settings">✕</button></div>
+   <p class="subtle">Table rules and bankroll apply when starting a new session.</p>
+   <div id="settingsFields"></div>
+   <p id="settingsError" role="alert" hidden></p>
+   <footer><button type="button" id="resetSettings">Reset defaults</button><button type="submit" class="primary">Save & New Session</button></footer>
+  </form>
+ </dialog>
+ <script type="module" src="src/app.mjs"></script>
+</body>
+</html>

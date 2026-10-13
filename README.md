@@ -1,6 +1,8 @@
 # Blackjack Coach
 
-Serve the repository with a static HTTP server and open `index.html`. Run `npm test` (Node 20+) for engine, lifecycle, and browser-entry regression tests. There are no runtime dependencies.
+Serve the repository with `npm start` and open `http://localhost:8080`. There are no runtime dependencies.
+
+For the full regression suite (Node 20+), run `npm ci`, then `npx playwright install --with-deps chromium`, then `npm test`. Tests automatically use `/usr/bin/chromium` when available; set `BROWSER_EXECUTABLE_PATH` to use another installed Chromium executable. Playwright is a development dependency. `npm run test:browser` runs just the real-browser suite.
 
 The ES-module engine owns dealing, legal actions, seat bankrolls, computer turns, dealer play, settlement and history. Card evaluation and public-information-only computer decisions live in separate modules. The browser owns rendering and starts the next hand when Deal is clicked. A pure rule-aware basic-strategy module powers public-information-only computer play, live hints, and outcome-independent decision reviews.
 
@@ -23,3 +25,11 @@ Live hints update after every hit and split and respect bankroll, DAS, split cap
 Strategy uses deterministic total-dependent tables for single deck, double deck, and 4–8 decks, with S17/H17 and DAS variations. No-peek recommendations follow the engine's all-bets-lose settlement: avoid doubling against 10/A, and avoid splitting against 10/A except aces vs 10. Blackjack payout changes natural settlement but not these playing decisions. This is basic strategy, not card counting or a composition-dependent exact solver.
 
 See [strategy validation](docs/strategy-validation.md) for independent chart provenance, mathematical checks, conventions and limitations. Run `npm test` for the complete automated suite.
+
+## Browser polish and animation
+
+The table and coach panel adapt to desktop and narrow mobile layouts. An inline recommendation sits beside the action controls; gold outlines mark the recommended action when hints are enabled. Settings and action controls lock while dealing, revealing the hole card, and playing dealer draws. Invalid bets and exhausted shoes show inline errors without losing game state. The betting controls appear only between rounds.
+
+Game Settings controls Slow, Normal, and Fast animation speeds for card dealing and chips. The browser's reduced-motion preference removes animations and delays. Completed reviews appear only after the visible dealer sequence finishes, and starting another round clears the previous review.
+
+The Chromium suite verifies desktop (1440px) and mobile (390px) gameplay, plus 320px layouts with seven seats and four split hands. See [browser validation](docs/browser-validation.md) for coverage and known limits.
