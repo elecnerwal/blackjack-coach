@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {DEFAULTS,validateSettings} from '../src/config/settings.mjs';import {score,dealerShouldHit,createGame,startRound,act,availableActions,newShoe} from '../src/engine/blackjack.mjs';
+const c=rank=>({rank,suit:'♠'}),shoe=arr=>[...arr].reverse();
+test('defaults',()=>{assert.equal(DEFAULTS.decks,8);assert.equal(DEFAULTS.players,4);assert.equal(DEFAULTS.payout,'6:5');assert.equal(validateSettings(DEFAULTS).minBet,50);});
+test('shoe size',()=>assert.equal(newShoe(8).length,416));
+test('invalid limits rejected',()=>assert.throws(()=>validateSettings({minBet:600,maxBet:500})));
+test('soft ace scoring',()=>{assert.deepEqual(score([c('A'),c('6')]),{total:17,soft:true,bust:false});assert.equal(score([c('A'),c('6'),c('K')]).total,17);});
+test('dealer S17 vs H17',()=>{assert.equal(dealerShouldHit([c('A'),c('6')],{soft17:'S17'}),false);assert.equal(dealerShouldHit([c('A'),c('6')],{soft17:'H17'}),true);});
+test('6:5 blackjack pays correctly',()=>{const g=createGame({...DEFAULTS,players:1},shoe([c('A'),c('9'),c('K'),c('7')]));startRound(g,50);assert.equal(g.round.hands[0].outcome,'blackjack');assert.equal(g.bankroll,1060);});
+test('dealer blackjack pushes player blackjack',()=>{const g=createGame({...DEFAULTS,players:1},shoe([c('A'),c('A'),c('K'),c('K')]));startRound(g,50);assert.equal(g.round.hands[0].outcome,'push');assert.equal(g.bankroll,1000);});
+test('surrender returns half stake',()=>{const g=createGame({...DEFAULTS,players:1},shoe([c('10'),c('9'),c('6'),c('7')]));startRound(g,50);act(g,'surrender');assert.equal(g.bankroll,975);});
+test('split charges additional bet',()=>{const g=createGame({...DEFAULTS,players:1},shoe([c('8'),c('6'),c('8'),c('9'),c('3'),c('4'),c('10'),c('10')]));startRound(g,50);assert.ok(availableActions(g).includes('split'));act(g,'split');assert.equal(g.round.hands.length,2);assert.equal(g.bankroll,900);});
+test('double requires funds',()=>{const g=createGame({...DEFAULTS,players:1,startingBankroll:50},shoe([c('5'),c('9'),c('6'),c('7')]));startRound(g,50);assert.ok(!availableActions(g).includes('double'));});
